@@ -17,9 +17,9 @@ import { getAnalyticsSummary, listPortals } from '@/lib/store';
 
 export const dynamic = 'force-dynamic';
 
-export default function HomePage() {
-  const portals = listPortals('published').slice(0, 2);
-  const analytics = getAnalyticsSummary();
+export default async function HomePage() {
+  const portals = (await listPortals('published')).slice(0, 2);
+  const analytics = await getAnalyticsSummary();
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">

@@ -47,8 +47,8 @@ function getBaseUrl(req: Request): string {
   return `${proto}://${host}`;
 }
 
-function checkMcpAuth(req: Request): { ok: boolean; reason?: string } {
-  const settings = getWorkspaceSettings();
+async function checkMcpAuth(req: Request): Promise<{ ok: boolean; reason?: string }> {
+  const settings = await getWorkspaceSettings();
   const url = new URL(req.url);
   const authHeader = req.headers.get('authorization');
   const bearer = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
@@ -91,7 +91,7 @@ export async function OPTIONS() {
 }
 
 export async function GET(req: Request) {
-  const auth = checkMcpAuth(req);
+  const auth = await checkMcpAuth(req);
   if (!auth.ok) {
     return withCors(
       Response.json(
@@ -165,7 +165,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const auth = checkMcpAuth(req);
+  const auth = await checkMcpAuth(req);
   if (!auth.ok) {
     return withCors(
       Response.json(
@@ -244,7 +244,7 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  const auth = checkMcpAuth(req);
+  const auth = await checkMcpAuth(req);
   if (!auth.ok) {
     return withCors(
       Response.json(

@@ -16,8 +16,8 @@ export async function GET() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   return NextResponse.json({
-    settings: getWorkspaceSettings(),
-    webhooks: listWebhooks(),
+    settings: await getWorkspaceSettings(),
+    webhooks: await listWebhooks(),
   });
 }
 
@@ -28,7 +28,7 @@ export async function PATCH(req: Request) {
   }
   try {
     const body = await req.json();
-    const updated = updateWorkspaceSettings({
+    const updated = await updateWorkspaceSettings({
       workspaceName: body.workspaceName,
       defaultWebhookUrl: body.defaultWebhookUrl,
     });
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     if (body?.action === 'regenerate_key') {
-      const mcpApiKey = regenerateMcpApiKey();
+      const mcpApiKey = await regenerateMcpApiKey();
       return NextResponse.json({ mcpApiKey });
     }
     if (body?.action === 'test_webhook') {

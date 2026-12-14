@@ -13,10 +13,10 @@ export async function GET(req: Request) {
 
   const url = new URL(req.url);
   const status = url.searchParams.get('status') as PortalStatus | null;
-  const portals = listPortals(status || undefined);
-  const submissions = listSubmissions();
-  const analytics = getAnalyticsSummary();
-  const activities = listActivities(20);
+  const portals = await listPortals(status || undefined);
+  const submissions = await listSubmissions();
+  const analytics = await getAnalyticsSummary();
+  const activities = await listActivities(20);
 
   const enriched = portals.map((p) => ({
     ...p,
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const portal = createPortal({
+    const portal = await createPortal({
       title: String(body.title),
       clientName: String(body.clientName),
       category: body.category ? String(body.category) : 'Client Onboarding',

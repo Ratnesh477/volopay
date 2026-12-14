@@ -21,7 +21,7 @@ export async function GET(req: Request) {
   const status = (url.searchParams.get('status') || undefined) as SubmissionStatus | undefined;
   const format = url.searchParams.get('format');
 
-  const submissions = listSubmissions({ portalIdOrSlug, status });
+  const submissions = await listSubmissions({ portalIdOrSlug, status });
 
   if (format === 'csv') {
     const headers = [
@@ -74,7 +74,7 @@ export async function PATCH(req: Request) {
     if (!id) {
       return NextResponse.json({ error: 'Submission ID is required' }, { status: 400 });
     }
-    const updated = updateSubmission(
+    const updated = await updateSubmission(
       id,
       {
         status: body.status,

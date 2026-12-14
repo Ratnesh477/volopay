@@ -12,7 +12,7 @@ export default async function SubmissionsPage() {
     redirect('/login');
   }
 
-  const submissions = listSubmissions();
+  const submissions = await listSubmissions();
 
   return (
     <StudioShell>

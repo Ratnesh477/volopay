@@ -17,7 +17,7 @@ export async function GET(
   const preview = url.searchParams.get('preview') === '1';
   const passcode = url.searchParams.get('passcode') || '';
 
-  const portal = getPortalByIdOrSlug(slug);
+  const portal = await getPortalByIdOrSlug(slug);
   if (!portal) {
     return NextResponse.json({ error: 'Portal not found' }, { status: 404 });
   }
@@ -42,7 +42,7 @@ export async function GET(
   }
 
   if (!preview) {
-    incrementPortalViews(portal.slug);
+    await incrementPortalViews(portal.slug);
   }
 
   const { passcode: _hidden, webhookUrl: _wh, ...safePortal } = portal;
@@ -54,7 +54,7 @@ export async function POST(
   context: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await context.params;
-  const portal = getPortalByIdOrSlug(slug);
+  const portal = await getPortalByIdOrSlug(slug);
 
   if (!portal) {
     return NextResponse.json({ error: 'Portal not found' }, { status: 404 });

@@ -12,7 +12,7 @@ export default async function McpGuidePage() {
     redirect('/login');
   }
 
-  const settings = getWorkspaceSettings();
+  const settings = await getWorkspaceSettings();
 
   return (
     <StudioShell>

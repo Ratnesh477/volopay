@@ -20,12 +20,12 @@ export async function GET(
   }
 
   const { id } = await context.params;
-  const portal = getPortalByIdOrSlug(id);
+  const portal = await getPortalByIdOrSlug(id);
   if (!portal) {
     return NextResponse.json({ error: 'Portal not found' }, { status: 404 });
   }
 
-  const submissions = listSubmissions({ portalIdOrSlug: portal.id });
+  const submissions = await listSubmissions({ portalIdOrSlug: portal.id });
   return NextResponse.json({ portal, submissions });
 }
 
@@ -41,7 +41,7 @@ export async function PATCH(
   const { id } = await context.params;
   try {
     const body = await req.json();
-    const updated = updatePortal(id, body, 'studio_user');
+    const updated = await updatePortal(id, body, 'studio_user');
     if (!updated) {
       return NextResponse.json({ error: 'Portal not found' }, { status: 404 });
     }
@@ -63,7 +63,7 @@ export async function POST(
   const { id } = await context.params;
   const body = await req.json().catch(() => ({}));
   if (body?.action === 'duplicate') {
-    const copy = duplicatePortal(id);
+    const copy = await duplicatePortal(id);
     if (!copy) {
       return NextResponse.json({ error: 'Portal not found' }, { status: 404 });
     }
@@ -83,7 +83,7 @@ export async function DELETE(
   }
 
   const { id } = await context.params;
-  const ok = deletePortal(id);
+  const ok = await deletePortal(id);
   if (!ok) {
     return NextResponse.json({ error: 'Portal not found' }, { status: 404 });
   }

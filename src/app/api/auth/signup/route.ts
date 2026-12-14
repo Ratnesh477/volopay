@@ -33,14 +33,14 @@ export async function POST(req: Request) {
       );
     }
 
-    if (findUserByEmail(email)) {
+    if (await findUserByEmail(email)) {
       return NextResponse.json(
         { error: 'An account with this email already exists. Please sign in.' },
         { status: 409 }
       );
     }
 
-    const user = createUser({ name, email, password });
+    const user = await createUser({ name, email, password });
     await setSessionCookie(user.email);
 
     return NextResponse.json(

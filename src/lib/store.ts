@@ -375,7 +375,71 @@ const globalForDb = globalThis as unknown as {
   __clientflowDbPath?: string;
 };
 
-function loadDb(): DatabaseSchema {
+const REDIS_KEY = 'clientflow_db_v1';
+
+function getRedisConfig(): { url: string; token: string } | null {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (url && token) {
+    return { url: url.replace(/\/$/, ''), token };
+  }
+  return null;
+}
+
+async function redisGet(): Promise<DatabaseSchema | null> {
+  const cfg = getRedisConfig();
+  if (!cfg) return null;
+  try {
+    const res = await fetch(`${cfg.url}/get/${REDIS_KEY}`, {
+      headers: { Authorization: `Bearer ${cfg.token}` },
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { result?: string | DatabaseSchema | null };
+    if (!data?.result) return null;
+    const parsed =
+      typeof data.result === 'string'
+        ? (JSON.parse(data.result) as DatabaseSchema)
+        : data.result;
+    return parsed && Array.isArray(parsed.portals) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+async function redisSet(db: DatabaseSchema): Promise<void> {
+  const cfg = getRedisConfig();
+  if (!cfg) return;
+  try {
+    await fetch(`${cfg.url}/set/${REDIS_KEY}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${cfg.token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(db),
+    });
+  } catch {
+    // Ignore transient network errors
+  }
+}
+
+async function loadDb(): Promise<DatabaseSchema> {
+  const redisCfg = getRedisConfig();
+  if (redisCfg) {
+    const remote = await redisGet();
+    if (remote) {
+      if (!Array.isArray(remote.users) || remote.users.length === 0) {
+        remote.users = createSeedData().users;
+        await saveDb(remote);
+      }
+      return remote;
+    }
+    const seed = createSeedData();
+    await saveDb(seed);
+    return seed;
+  }
+
   if (!globalForDb.__clientflowDbPath) {
     globalForDb.__clientflowDbPath = resolveDbPath();
   }
@@ -384,7 +448,7 @@ function loadDb(): DatabaseSchema {
   if (globalForDb.__clientflowDb) {
     if (!Array.isArray(globalForDb.__clientflowDb.users) || globalForDb.__clientflowDb.users.length === 0) {
       globalForDb.__clientflowDb.users = createSeedData().users;
-      saveDb(globalForDb.__clientflowDb);
+      await saveDb(globalForDb.__clientflowDb);
     }
     return globalForDb.__clientflowDb;
   }
@@ -396,7 +460,7 @@ function loadDb(): DatabaseSchema {
       if (parsed && Array.isArray(parsed.portals)) {
         if (!Array.isArray(parsed.users) || parsed.users.length === 0) {
           parsed.users = createSeedData().users;
-          saveDb(parsed);
+          await saveDb(parsed);
         }
         globalForDb.__clientflowDb = parsed;
         return parsed;
@@ -408,11 +472,15 @@ function loadDb(): DatabaseSchema {
 
   const seed = createSeedData();
   globalForDb.__clientflowDb = seed;
-  saveDb(seed);
+  await saveDb(seed);
   return seed;
 }
 
-function saveDb(db: DatabaseSchema): void {
+async function saveDb(db: DatabaseSchema): Promise<void> {
+  if (getRedisConfig()) {
+    await redisSet(db);
+    return;
+  }
   globalForDb.__clientflowDb = db;
   const dbPath = globalForDb.__clientflowDbPath || resolveDbPath();
   try {
@@ -422,35 +490,37 @@ function saveDb(db: DatabaseSchema): void {
   }
 }
 
-export function getWorkspaceSettings(): WorkspaceSettings {
-  return loadDb().settings;
+export async function getWorkspaceSettings(): Promise<WorkspaceSettings> {
+  return (await loadDb()).settings;
 }
 
-export function updateWorkspaceSettings(patch: Partial<WorkspaceSettings>): WorkspaceSettings {
-  const db = loadDb();
+export async function updateWorkspaceSettings(
+  patch: Partial<WorkspaceSettings>
+): Promise<WorkspaceSettings> {
+  const db = await loadDb();
   db.settings = { ...db.settings, ...patch };
-  saveDb(db);
+  await saveDb(db);
   return db.settings;
 }
 
-export function regenerateMcpApiKey(): string {
-  const db = loadDb();
+export async function regenerateMcpApiKey(): Promise<string> {
+  const db = await loadDb();
   const nextKey = `cf_live_${crypto.randomBytes(10).toString('hex')}`;
   db.settings.mcpApiKey = nextKey;
-  saveDb(db);
+  await saveDb(db);
   return nextKey;
 }
 
-export function listPortals(statusFilter?: PortalStatus): Portal[] {
-  const db = loadDb();
+export async function listPortals(statusFilter?: PortalStatus): Promise<Portal[]> {
+  const db = await loadDb();
   const items = statusFilter
     ? db.portals.filter((p) => p.status === statusFilter)
     : db.portals;
   return [...items].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
-export function getPortalByIdOrSlug(idOrSlug: string): Portal | undefined {
-  const db = loadDb();
+export async function getPortalByIdOrSlug(idOrSlug: string): Promise<Portal | undefined> {
+  const db = await loadDb();
   return db.portals.find((p) => p.id === idOrSlug || p.slug === idOrSlug);
 }
 
@@ -468,8 +538,8 @@ export interface CreatePortalInput {
   createdBy: 'claude_mcp' | 'studio_ui';
 }
 
-export function createPortal(input: CreatePortalInput): Portal {
-  const db = loadDb();
+export async function createPortal(input: CreatePortalInput): Promise<Portal> {
+  const db = await loadDb();
   const baseSlug = slugify(input.slug || input.title);
   let uniqueSlug = baseSlug;
   let counter = 2;
@@ -507,16 +577,16 @@ export function createPortal(input: CreatePortalInput): Portal {
     detail: `Created ${portal.steps.length}-step portal for ${portal.clientName} (${portal.status}).`,
     timestamp: now,
   });
-  saveDb(db);
+  await saveDb(db);
   return portal;
 }
 
-export function updatePortal(
+export async function updatePortal(
   idOrSlug: string,
   patch: Partial<Omit<Portal, 'id' | 'createdAt'>>,
   actor: 'claude_mcp' | 'studio_user' = 'studio_user'
-): Portal | null {
-  const db = loadDb();
+): Promise<Portal | null> {
+  const db = await loadDb();
   const idx = db.portals.findIndex((p) => p.id === idOrSlug || p.slug === idOrSlug);
   if (idx === -1) return null;
 
@@ -545,12 +615,12 @@ export function updatePortal(
     detail: `Updated portal settings/steps (${updated.status}).`,
     timestamp: now,
   });
-  saveDb(db);
+  await saveDb(db);
   return updated;
 }
 
-export function duplicatePortal(idOrSlug: string): Portal | null {
-  const existing = getPortalByIdOrSlug(idOrSlug);
+export async function duplicatePortal(idOrSlug: string): Promise<Portal | null> {
+  const existing = await getPortalByIdOrSlug(idOrSlug);
   if (!existing) return null;
   return createPortal({
     title: `${existing.title} (Copy)`,
@@ -566,8 +636,8 @@ export function duplicatePortal(idOrSlug: string): Portal | null {
   });
 }
 
-export function deletePortal(idOrSlug: string): boolean {
-  const db = loadDb();
+export async function deletePortal(idOrSlug: string): Promise<boolean> {
+  const db = await loadDb();
   const idx = db.portals.findIndex((p) => p.id === idOrSlug || p.slug === idOrSlug);
   if (idx === -1) return false;
   const [removed] = db.portals.splice(idx, 1);
@@ -579,24 +649,24 @@ export function deletePortal(idOrSlug: string): boolean {
     detail: `Removed portal /p/${removed.slug}`,
     timestamp: new Date().toISOString(),
   });
-  saveDb(db);
+  await saveDb(db);
   return true;
 }
 
-export function incrementPortalViews(idOrSlug: string): Portal | null {
-  const db = loadDb();
+export async function incrementPortalViews(idOrSlug: string): Promise<Portal | null> {
+  const db = await loadDb();
   const portal = db.portals.find((p) => p.id === idOrSlug || p.slug === idOrSlug);
   if (!portal) return null;
   portal.views += 1;
-  saveDb(db);
+  await saveDb(db);
   return portal;
 }
 
-export function listSubmissions(filters?: {
+export async function listSubmissions(filters?: {
   portalIdOrSlug?: string;
   status?: SubmissionStatus;
-}): PortalSubmission[] {
-  const db = loadDb();
+}): Promise<PortalSubmission[]> {
+  const db = await loadDb();
   let items = db.submissions;
   if (filters?.portalIdOrSlug) {
     items = items.filter(
@@ -617,7 +687,7 @@ export async function createSubmission(input: {
   completedChecklistIds: string[];
   signatureName?: string;
 }): Promise<PortalSubmission | null> {
-  const db = loadDb();
+  const db = await loadDb();
   const portal = db.portals.find(
     (p) => p.id === input.portalIdOrSlug || p.slug === input.portalIdOrSlug
   );
@@ -649,7 +719,7 @@ export async function createSubmission(input: {
     detail: `${input.clientName} (${input.clientEmail}) completed onboarding.`,
     timestamp: now,
   });
-  saveDb(db);
+  await saveDb(db);
 
   const targetWebhook = portal.webhookUrl || db.settings.defaultWebhookUrl;
   if (targetWebhook && /^https?:\/\//i.test(targetWebhook)) {
@@ -659,12 +729,12 @@ export async function createSubmission(input: {
   return submission;
 }
 
-export function updateSubmission(
+export async function updateSubmission(
   submissionId: string,
   patch: { status?: SubmissionStatus; reviewerNote?: string },
   actor: 'claude_mcp' | 'studio_user' = 'studio_user'
-): PortalSubmission | null {
-  const db = loadDb();
+): Promise<PortalSubmission | null> {
+  const db = await loadDb();
   const idx = db.submissions.findIndex((s) => s.id === submissionId);
   if (idx === -1) return null;
 
@@ -683,7 +753,7 @@ export function updateSubmission(
     detail: `${updated.clientName} (${updated.clientEmail}) → ${updated.status}`,
     timestamp: now,
   });
-  saveDb(db);
+  await saveDb(db);
   return updated;
 }
 
@@ -693,7 +763,7 @@ export async function fireWebhook(
   event: string,
   payload: unknown
 ): Promise<WebhookDelivery> {
-  const db = loadDb();
+  const db = await loadDb();
   const body = JSON.stringify({
     event,
     timestamp: new Date().toISOString(),
@@ -733,20 +803,20 @@ export async function fireWebhook(
 
   db.webhooks.unshift(delivery);
   if (db.webhooks.length > 50) db.webhooks = db.webhooks.slice(0, 50);
-  saveDb(db);
+  await saveDb(db);
   return delivery;
 }
 
-export function listWebhooks(): WebhookDelivery[] {
-  return loadDb().webhooks;
+export async function listWebhooks(): Promise<WebhookDelivery[]> {
+  return (await loadDb()).webhooks;
 }
 
-export function listActivities(limit = 30): ActivityEvent[] {
-  return loadDb().activities.slice(0, limit);
+export async function listActivities(limit = 30): Promise<ActivityEvent[]> {
+  return (await loadDb()).activities.slice(0, limit);
 }
 
-export function getAnalyticsSummary() {
-  const db = loadDb();
+export async function getAnalyticsSummary() {
+  const db = await loadDb();
   const totalPortals = db.portals.length;
   const publishedPortals = db.portals.filter((p) => p.status === 'published').length;
   const totalViews = db.portals.reduce((acc, p) => acc + p.views, 0);
@@ -773,18 +843,18 @@ export function getAnalyticsSummary() {
   };
 }
 
-export function findUserByEmail(email: string): UserAccount | undefined {
+export async function findUserByEmail(email: string): Promise<UserAccount | undefined> {
   const normalized = email.trim().toLowerCase();
-  const users = loadDb().users || [];
+  const users = (await loadDb()).users || [];
   return users.find((u) => u.email.toLowerCase() === normalized);
 }
 
-export function createUser(input: {
+export async function createUser(input: {
   name: string;
   email: string;
   password: string;
-}): UserAccount {
-  const db = loadDb();
+}): Promise<UserAccount> {
+  const db = await loadDb();
   if (!Array.isArray(db.users)) {
     db.users = [];
   }
@@ -805,6 +875,6 @@ export function createUser(input: {
     detail: `${user.email} joined the workspace.`,
     timestamp: user.createdAt,
   });
-  saveDb(db);
+  await saveDb(db);
   return user;
 }

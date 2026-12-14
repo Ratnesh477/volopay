@@ -105,7 +105,7 @@ export function createClientFlowMcpServer(baseUrl: string): McpServer {
       },
     },
     async (args) => {
-      const portal = createPortal({
+      const portal = await createPortal({
         title: args.title,
         clientName: args.clientName,
         category: args.category,
@@ -158,8 +158,8 @@ export function createClientFlowMcpServer(baseUrl: string): McpServer {
       },
     },
     async ({ status }) => {
-      const portals = listPortals(status);
-      const allSubmissions = listSubmissions();
+      const portals = await listPortals(status);
+      const allSubmissions = await listSubmissions();
       const summary = portals.map((p) => ({
         id: p.id,
         slug: p.slug,
@@ -191,7 +191,7 @@ export function createClientFlowMcpServer(baseUrl: string): McpServer {
       },
     },
     async ({ idOrSlug }) => {
-      const portal = getPortalByIdOrSlug(idOrSlug);
+      const portal = await getPortalByIdOrSlug(idOrSlug);
       if (!portal) {
         return {
           isError: true,
@@ -234,7 +234,7 @@ export function createClientFlowMcpServer(baseUrl: string): McpServer {
       },
     },
     async ({ idOrSlug, steps, ...rest }) => {
-      const updated = updatePortal(
+      const updated = await updatePortal(
         idOrSlug,
         {
           ...rest,
@@ -280,7 +280,7 @@ export function createClientFlowMcpServer(baseUrl: string): McpServer {
       },
     },
     async ({ idOrSlug, step }) => {
-      const existing = getPortalByIdOrSlug(idOrSlug);
+      const existing = await getPortalByIdOrSlug(idOrSlug);
       if (!existing) {
         return {
           isError: true,
@@ -288,7 +288,7 @@ export function createClientFlowMcpServer(baseUrl: string): McpServer {
         };
       }
       const [normalized] = normalizeSteps([step]);
-      const updated = updatePortal(
+      const updated = await updatePortal(
         existing.id,
         { steps: [...existing.steps, normalized] },
         'claude_mcp'
@@ -328,7 +328,7 @@ export function createClientFlowMcpServer(baseUrl: string): McpServer {
       },
     },
     async ({ portalIdOrSlug, status }) => {
-      const items = listSubmissions({ portalIdOrSlug, status });
+      const items = await listSubmissions({ portalIdOrSlug, status });
       return {
         content: [{ type: 'text', text: JSON.stringify(items, null, 2) }],
       };
@@ -347,7 +347,7 @@ export function createClientFlowMcpServer(baseUrl: string): McpServer {
       },
     },
     async ({ submissionId, status, reviewerNote }) => {
-      const updated = updateSubmission(submissionId, { status, reviewerNote }, 'claude_mcp');
+      const updated = await updateSubmission(submissionId, { status, reviewerNote }, 'claude_mcp');
       if (!updated) {
         return {
           isError: true,
@@ -368,8 +368,8 @@ export function createClientFlowMcpServer(baseUrl: string): McpServer {
       inputSchema: {},
     },
     async () => {
-      const analytics = getAnalyticsSummary();
-      const recentActivities = listActivities(10);
+      const analytics = await getAnalyticsSummary();
+      const recentActivities = await listActivities(10);
       return {
         content: [
           {
@@ -394,7 +394,7 @@ export function createClientFlowMcpServer(baseUrl: string): McpServer {
         {
           uri: uri.href,
           mimeType: 'application/json',
-          text: JSON.stringify(listPortals(), null, 2),
+          text: JSON.stringify(await listPortals(), null, 2),
         },
       ],
     })
@@ -413,7 +413,7 @@ export function createClientFlowMcpServer(baseUrl: string): McpServer {
         {
           uri: uri.href,
           mimeType: 'application/json',
-          text: JSON.stringify(listSubmissions().slice(0, 20), null, 2),
+          text: JSON.stringify((await listSubmissions()).slice(0, 20), null, 2),
         },
       ],
     })

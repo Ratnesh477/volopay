@@ -12,8 +12,8 @@ export default async function SettingsPage() {
     redirect('/login');
   }
 
-  const settings = getWorkspaceSettings();
-  const webhooks = listWebhooks();
+  const settings = await getWorkspaceSettings();
+  const webhooks = await listWebhooks();
 
   return (
     <StudioShell>

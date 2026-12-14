@@ -17,7 +17,7 @@ export default async function PortalEditorPage({
   }
 
   const { id } = await params;
-  const portal = getPortalByIdOrSlug(id);
+  const portal = await getPortalByIdOrSlug(id);
   if (!portal) {
     notFound();
   }

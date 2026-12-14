@@ -12,14 +12,14 @@ export default async function StudioPage() {
     redirect('/login');
   }
 
-  const portals = listPortals();
-  const submissions = listSubmissions();
+  const portals = await listPortals();
+  const submissions = await listSubmissions();
   const enriched = portals.map((p) => ({
     ...p,
     submissionCount: submissions.filter((s) => s.portalId === p.id).length,
   }));
-  const analytics = getAnalyticsSummary();
-  const activities = listActivities(15);
+  const analytics = await getAnalyticsSummary();
+  const activities = await listActivities(15);
 
   return (
     <StudioShell>
