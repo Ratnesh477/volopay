@@ -37,7 +37,7 @@ export default function StudioShell({ children }: { children: React.ReactNode })
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-500/25">
                 <Layers className="h-4 w-4" />
               </span>
-              <span className="font-bold tracking-tight">ClientFlow</span>
+              <span className="font-bold tracking-tight">RelayDesk</span>
             </Link>
 
             <nav className="hidden md:flex items-center gap-1 rounded-xl bg-slate-100/80 p-1">

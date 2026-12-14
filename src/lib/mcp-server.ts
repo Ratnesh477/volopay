@@ -68,9 +68,9 @@ function normalizeSteps(rawSteps: z.infer<typeof StepSchema>[]): PortalStep[] {
   }));
 }
 
-export function createClientFlowMcpServer(baseUrl: string): McpServer {
+export function createRelayDeskMcpServer(baseUrl: string): McpServer {
   const server = new McpServer({
-    name: 'clientflow-mcp',
+    name: 'relaydesk-mcp',
     version: '1.0.0',
   });
 
@@ -79,7 +79,7 @@ export function createClientFlowMcpServer(baseUrl: string): McpServer {
     {
       title: 'Create Client Onboarding Portal',
       description:
-        'Create a live, branded multi-step client onboarding, intake, or approval portal in ClientFlow. Supports form fields, interactive checklists, and digital sign-off agreements.',
+        'Create a live, branded multi-step client onboarding, intake, or approval portal in RelayDesk. Supports form fields, interactive checklists, and digital sign-off agreements.',
       inputSchema: {
         title: z.string().describe('Portal title, e.g. "Acme Corp — Brand Onboarding"'),
         clientName: z.string().describe('Client or company name'),
@@ -383,9 +383,9 @@ export function createClientFlowMcpServer(baseUrl: string): McpServer {
 
   server.registerResource(
     'all-portals',
-    'clientflow://portals',
+    'relaydesk://portals',
     {
-      title: 'All ClientFlow Portals',
+      title: 'All RelayDesk Portals',
       description: 'Live JSON index of all onboarding portals in the workspace.',
       mimeType: 'application/json',
     },
@@ -402,7 +402,7 @@ export function createClientFlowMcpServer(baseUrl: string): McpServer {
 
   server.registerResource(
     'recent-submissions',
-    'clientflow://submissions/recent',
+    'relaydesk://submissions/recent',
     {
       title: 'Recent Client Submissions',
       description: 'Latest client intake submissions and sign-offs.',
@@ -435,7 +435,7 @@ export function createClientFlowMcpServer(baseUrl: string): McpServer {
           role: 'user',
           content: {
             type: 'text',
-            text: `Create a live ClientFlow onboarding portal for "${clientName}" for our "${serviceType}" engagement using the create_portal tool. Include: (1) a Discovery form step with 4-5 tailored questions, (2) a Pre-Kickoff Asset Checklist step, and (3) a Scope & Timeline Sign-Off step. Publish it immediately and share the public link.`,
+            text: `Create a live RelayDesk onboarding portal for "${clientName}" for our "${serviceType}" engagement using the create_portal tool. Include: (1) a Discovery form step with 4-5 tailored questions, (2) a Pre-Kickoff Asset Checklist step, and (3) a Scope & Timeline Sign-Off step. Publish it immediately and share the public link.`,
           },
         },
       ],

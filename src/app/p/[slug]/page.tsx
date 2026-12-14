@@ -187,7 +187,7 @@ export default function PublicPortalPage() {
             href="/"
             className="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white"
           >
-            Back to ClientFlow
+            Back to RelayDesk
           </Link>
         </div>
       </div>
@@ -283,7 +283,7 @@ export default function PublicPortalPage() {
               href="/"
               className="rounded-xl border border-slate-200 px-5 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
             >
-              ClientFlow Home
+              RelayDesk Home
             </Link>
           </div>
         </div>
@@ -595,7 +595,7 @@ export default function PublicPortalPage() {
 
         <div className="flex items-center justify-center gap-2 text-xs text-slate-400">
           <Layers className="h-3.5 w-3.5" />
-          Powered by ClientFlow MCP
+          Powered by RelayDesk MCP
         </div>
       </main>
     </div>

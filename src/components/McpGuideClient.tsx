@@ -7,17 +7,17 @@ const DEMO_PROMPTS = [
   {
     title: 'Agency Client Onboarding',
     prompt:
-      'Use ClientFlow MCP to create and publish a client onboarding portal for "Veloce Mobility" (brand color #0f766e). Include: (1) a Discovery Form with contact name, work email, target launch date, and brand tone select options, (2) a Pre-Kickoff Asset Checklist (Logo SVG, Brand Deck, Staging DNS), and (3) a Scope Sign-Off for a $15,000 sprint.',
+      'Use RelayDesk MCP to create and publish a client onboarding portal for "Veloce Mobility" (brand color #0f766e). Include: (1) a Discovery Form with contact name, work email, target launch date, and brand tone select options, (2) a Pre-Kickoff Asset Checklist (Logo SVG, Brand Deck, Staging DNS), and (3) a Scope Sign-Off for a $15,000 sprint.',
   },
   {
     title: 'Podcast Guest Intake',
     prompt:
-      'Create a ClientFlow portal for "Founder Stories Podcast" guest onboarding. Include a form for guest bio, headshot URL, LinkedIn, and 3 discussion topics, plus a media release sign-off step.',
+      'Create a RelayDesk portal for "Founder Stories Podcast" guest onboarding. Include a form for guest bio, headshot URL, LinkedIn, and 3 discussion topics, plus a media release sign-off step.',
   },
   {
     title: 'Review Live Submissions',
     prompt:
-      'Call ClientFlow list_submissions and get_portal_analytics. Summarize all new submissions and draft a personalized kickoff email for each client.',
+      'Call RelayDesk list_submissions and get_portal_analytics. Summarize all new submissions and draft a personalized kickoff email for each client.',
   },
 ];
 
@@ -36,7 +36,7 @@ export default function McpGuideClient({ mcpApiKey }: { mcpApiKey: string }) {
   const desktopConfig = JSON.stringify(
     {
       mcpServers: {
-        clientflow: {
+        relaydesk: {
           command: 'npx',
           args: ['-y', 'mcp-remote', mcpUrl, '--header', `Authorization:Bearer ${mcpApiKey}`],
         },
@@ -89,7 +89,7 @@ export default function McpGuideClient({ mcpApiKey }: { mcpApiKey: string }) {
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Connect Claude via MCP</h1>
         <p className="mt-1 text-sm text-slate-600">
-          ClientFlow has zero AI inside. Connect your Claude Web or Claude Desktop account to this
+          RelayDesk has zero AI inside. Connect your Claude Web or Claude Desktop account to this
           MCP server so Claude can create portals and read live submissions.
         </p>
       </div>

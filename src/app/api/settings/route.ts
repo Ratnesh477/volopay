@@ -57,8 +57,8 @@ export async function POST(req: Request) {
           { status: 400 }
         );
       }
-      const delivery = await fireWebhook('test', url, 'clientflow.test', {
-        message: 'Hello from ClientFlow MCP! Zero AI inside, 100% live.',
+      const delivery = await fireWebhook('test', url, 'relaydesk.test', {
+        message: 'Hello from RelayDesk MCP! Zero AI inside, 100% live.',
       });
       return NextResponse.json({ delivery });
     }

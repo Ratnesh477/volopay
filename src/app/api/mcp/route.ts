@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
-import { createClientFlowMcpServer } from '@/lib/mcp-server';
+import { createRelayDeskMcpServer } from '@/lib/mcp-server';
 import { getWorkspaceSettings } from '@/lib/store';
 
 export const dynamic = 'force-dynamic';
@@ -14,20 +14,20 @@ const CORS_HEADERS: Record<string, string> = {
 };
 
 interface McpSessionEntry {
-  server: ReturnType<typeof createClientFlowMcpServer>;
+  server: ReturnType<typeof createRelayDeskMcpServer>;
   transport: WebStandardStreamableHTTPServerTransport;
   lastUsed: number;
 }
 
 const globalForMcp = globalThis as unknown as {
-  __clientflowMcpSessions?: Map<string, McpSessionEntry>;
+  __relaydeskMcpSessions?: Map<string, McpSessionEntry>;
 };
 
 function getSessionMap(): Map<string, McpSessionEntry> {
-  if (!globalForMcp.__clientflowMcpSessions) {
-    globalForMcp.__clientflowMcpSessions = new Map();
+  if (!globalForMcp.__relaydeskMcpSessions) {
+    globalForMcp.__relaydeskMcpSessions = new Map();
   }
-  return globalForMcp.__clientflowMcpSessions;
+  return globalForMcp.__relaydeskMcpSessions;
 }
 
 function withCors(res: Response): Response {
@@ -106,7 +106,7 @@ export async function GET(req: Request) {
     const baseUrl = getBaseUrl(req);
     return withCors(
       Response.json({
-        name: 'ClientFlow MCP Server',
+        name: 'RelayDesk MCP Server',
         version: '1.0.0',
         transport: 'Streamable HTTP',
         endpoint: `${baseUrl}/api/mcp`,
@@ -209,7 +209,7 @@ export async function POST(req: Request) {
     (parsedBody as { method?: string }).method === 'initialize';
 
   if (isInitialize) {
-    const server = createClientFlowMcpServer(baseUrl);
+    const server = createRelayDeskMcpServer(baseUrl);
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: () => crypto.randomUUID(),
       enableJsonResponse: true,
@@ -227,7 +227,7 @@ export async function POST(req: Request) {
   }
 
   // 3. Stateless one-shot fallback (for direct JSON-RPC calls without initialize/session)
-  const server = createClientFlowMcpServer(baseUrl);
+  const server = createRelayDeskMcpServer(baseUrl);
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,

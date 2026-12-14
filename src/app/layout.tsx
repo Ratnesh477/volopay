@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'ClientFlow MCP — Interactive Client Onboarding Portals',
+  title: 'RelayDesk MCP — Interactive Client Onboarding Portals',
   description:
     'A B2B client onboarding, intake, and approval portal SaaS that runs on Claude via MCP — with zero AI inside the app.',
 };

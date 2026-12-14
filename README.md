@@ -1,9 +1,9 @@
-# ClientFlow MCP — Interactive Client Onboarding Portals (Zero AI Inside)
+# RelayDesk MCP — Interactive Client Onboarding Portals (Zero AI Inside)
 
 > **Build a business that runs on Claude, with no AI inside it.**  
-> Your customer's Claude builds the onboarding portal via **MCP (Model Context Protocol)**. **ClientFlow** hosts it live 24/7, lets you visually edit every step, collects real client intake & digital sign-offs, fires webhooks, and lets Claude query live submissions back.
+> Your customer's Claude builds the onboarding portal via **MCP (Model Context Protocol)**. **RelayDesk** hosts it live 24/7, lets you visually edit every step, collects real client intake & digital sign-offs, fires webhooks, and lets Claude query live submissions back.
 
-## Why ClientFlow?
+## Why RelayDesk?
 - **0% AI Inside the App**: No OpenAI, Anthropic, or LLM SDKs/keys anywhere in this codebase.
 - **98% Gross Margin SaaS**: Customers bring their own Claude Pro/Team plan. You only pay for hosting.
 - **What Claude Can't Do Alone**: Persistent branded `/p/[slug]` URLs, passcode protection, visual field editing, 24/7 client submissions & digital signatures, CSV export, and real-time webhooks.
@@ -20,7 +20,7 @@ npm run dev
 Open `http://localhost:3000`.
 
 ### Demo Studio Credentials
-- **Email**: `demo@clientflow.app`
+- **Email**: `demo@relaydesk.app`
 - **Password**: `demo1234`
 
 ---
@@ -38,7 +38,7 @@ Open `http://localhost:3000`.
 ```json
 {
   "mcpServers": {
-    "clientflow": {
+    "relaydesk": {
       "command": "npx",
       "args": [
         "-y",
@@ -68,7 +68,7 @@ Open `http://localhost:3000`.
 
 1. Push this repo to GitHub and import into Vercel (`vercel --prod` or Vercel Dashboard).
 2. No AI keys needed! Optionally set:
-   - `DEMO_USER_EMAIL` (default: `demo@clientflow.app`)
+   - `DEMO_USER_EMAIL` (default: `demo@relaydesk.app`)
    - `DEMO_USER_PASSWORD` (default: `demo1234`)
    - `SESSION_SECRET` (random 32+ char string)
    - `MCP_REQUIRE_AUTH=true` (if you want to require the Bearer key on `/api/mcp`)

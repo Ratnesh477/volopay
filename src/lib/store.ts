@@ -38,9 +38,9 @@ function resolveDbPath(): string {
     const testFile = path.join(localDir, '.write-test');
     fs.writeFileSync(testFile, 'ok');
     fs.unlinkSync(testFile);
-    return path.join(localDir, 'clientflow-db.json');
+    return path.join(localDir, 'relaydesk-db.json');
   } catch {
-    return path.join('/tmp', 'clientflow-db.json');
+    return path.join('/tmp', 'relaydesk-db.json');
   }
 }
 
@@ -344,7 +344,7 @@ function createSeedData(): DatabaseSchema {
     },
   ];
 
-  const demoEmail = (process.env.DEMO_USER_EMAIL || 'demo@clientflow.app').toLowerCase();
+  const demoEmail = (process.env.DEMO_USER_EMAIL || 'demo@relaydesk.app').toLowerCase();
   const demoPassword = process.env.DEMO_USER_PASSWORD || 'demo1234';
 
   return {
@@ -371,11 +371,11 @@ function createSeedData(): DatabaseSchema {
 }
 
 const globalForDb = globalThis as unknown as {
-  __clientflowDb?: DatabaseSchema;
-  __clientflowDbPath?: string;
+  __relaydeskDb?: DatabaseSchema;
+  __relaydeskDbPath?: string;
 };
 
-const REDIS_KEY = 'clientflow_db_v1';
+const REDIS_KEY = 'relaydesk_db_v1';
 
 function getRedisConfig(): { url: string; token: string } | null {
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -440,17 +440,17 @@ async function loadDb(): Promise<DatabaseSchema> {
     return seed;
   }
 
-  if (!globalForDb.__clientflowDbPath) {
-    globalForDb.__clientflowDbPath = resolveDbPath();
+  if (!globalForDb.__relaydeskDbPath) {
+    globalForDb.__relaydeskDbPath = resolveDbPath();
   }
-  const dbPath = globalForDb.__clientflowDbPath;
+  const dbPath = globalForDb.__relaydeskDbPath;
 
-  if (globalForDb.__clientflowDb) {
-    if (!Array.isArray(globalForDb.__clientflowDb.users) || globalForDb.__clientflowDb.users.length === 0) {
-      globalForDb.__clientflowDb.users = createSeedData().users;
-      await saveDb(globalForDb.__clientflowDb);
+  if (globalForDb.__relaydeskDb) {
+    if (!Array.isArray(globalForDb.__relaydeskDb.users) || globalForDb.__relaydeskDb.users.length === 0) {
+      globalForDb.__relaydeskDb.users = createSeedData().users;
+      await saveDb(globalForDb.__relaydeskDb);
     }
-    return globalForDb.__clientflowDb;
+    return globalForDb.__relaydeskDb;
   }
 
   try {
@@ -462,7 +462,7 @@ async function loadDb(): Promise<DatabaseSchema> {
           parsed.users = createSeedData().users;
           await saveDb(parsed);
         }
-        globalForDb.__clientflowDb = parsed;
+        globalForDb.__relaydeskDb = parsed;
         return parsed;
       }
     }
@@ -471,7 +471,7 @@ async function loadDb(): Promise<DatabaseSchema> {
   }
 
   const seed = createSeedData();
-  globalForDb.__clientflowDb = seed;
+  globalForDb.__relaydeskDb = seed;
   await saveDb(seed);
   return seed;
 }
@@ -481,8 +481,8 @@ async function saveDb(db: DatabaseSchema): Promise<void> {
     await redisSet(db);
     return;
   }
-  globalForDb.__clientflowDb = db;
-  const dbPath = globalForDb.__clientflowDbPath || resolveDbPath();
+  globalForDb.__relaydeskDb = db;
+  const dbPath = globalForDb.__relaydeskDbPath || resolveDbPath();
   try {
     fs.writeFileSync(dbPath, JSON.stringify(db, null, 2), 'utf-8');
   } catch {
@@ -778,7 +778,7 @@ export async function fireWebhook(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-ClientFlow-Event': event,
+        'X-RelayDesk-Event': event,
       },
       body,
       signal: AbortSignal.timeout(5000),

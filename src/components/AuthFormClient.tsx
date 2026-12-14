@@ -28,7 +28,7 @@ export default function AuthFormClient({
 
   function fillDemoAccount() {
     setMode('login');
-    setEmail('demo@clientflow.app');
+    setEmail('demo@relaydesk.app');
     setPassword('demo1234');
     setError('');
   }
@@ -85,7 +85,7 @@ export default function AuthFormClient({
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25">
             <Layers className="h-5 w-5" />
           </span>
-          <span className="text-xl font-bold tracking-tight">ClientFlow Studio</span>
+          <span className="text-xl font-bold tracking-tight">RelayDesk Studio</span>
         </Link>
 
         <div className="rounded-3xl border border-slate-200/90 bg-white/95 backdrop-blur-sm p-8 shadow-xl shadow-slate-200/60">
@@ -134,7 +134,7 @@ export default function AuthFormClient({
                   Demo Account
                 </div>
                 <div className="mt-0.5 font-mono text-[11px] text-indigo-800">
-                  demo@clientflow.app / demo1234
+                  demo@relaydesk.app / demo1234
                 </div>
               </div>
               <button

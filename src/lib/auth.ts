@@ -1,9 +1,9 @@
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
 
-export const DEMO_EMAIL = process.env.DEMO_USER_EMAIL || 'demo@clientflow.app';
+export const DEMO_EMAIL = process.env.DEMO_USER_EMAIL || 'demo@relaydesk.app';
 export const DEMO_PASSWORD = process.env.DEMO_USER_PASSWORD || 'demo1234';
-const SESSION_SECRET = process.env.SESSION_SECRET || 'clientflow_dev_secret_change_in_prod';
+const SESSION_SECRET = process.env.SESSION_SECRET || 'relaydesk_dev_secret_change_in_prod';
 const COOKIE_NAME = 'cf_session';
 
 function signToken(email: string): string {

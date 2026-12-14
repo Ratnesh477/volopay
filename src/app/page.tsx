@@ -30,7 +30,7 @@ export default async function HomePage() {
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-500/30">
               <Layers className="h-4 w-4" />
             </span>
-            <span className="text-lg font-bold tracking-tight">ClientFlow</span>
+            <span className="text-lg font-bold tracking-tight">RelayDesk</span>
             <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200/80">
               MCP • 0% AI Inside
             </span>
@@ -84,7 +84,7 @@ export default async function HomePage() {
                   <p className="max-w-2xl text-lg text-slate-600 leading-relaxed">
                     Paste a messy client brief, proposal, or email into Claude. Claude structures
                     the discovery form, asset checklist, and scope sign-off via MCP — and
-                    ClientFlow hosts it live 24/7 with{' '}
+                    RelayDesk hosts it live 24/7 with{' '}
                     <span className="font-semibold text-slate-900">zero AI cost</span> on our end.
                   </p>
 
@@ -153,7 +153,7 @@ export default async function HomePage() {
                       <div className="rounded-2xl bg-indigo-950/50 p-4 border border-indigo-500/30">
                         <div className="flex items-center gap-2 text-xs font-semibold text-indigo-300">
                           <Plug className="h-3.5 w-3.5" />
-                          2. Claude calls ClientFlow MCP
+                          2. Claude calls RelayDesk MCP
                         </div>
                         <p className="mt-1.5 text-xs text-slate-300">
                           Invokes <code className="rounded bg-indigo-500/20 px-1.5 py-0.5 text-indigo-200">create_portal</code>{' '}
@@ -281,7 +281,7 @@ export default async function HomePage() {
           <div className="mx-auto max-w-6xl px-6">
             <div className="max-w-2xl mb-10">
               <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
-                Why ClientFlow
+                Why RelayDesk
               </span>
               <h2 className="mt-1 text-2xl font-bold text-slate-900">
                 Everything Claude can&apos;t do on its own
@@ -413,7 +413,7 @@ export default async function HomePage() {
                   Reviewer Demo Credentials
                 </div>
                 <p className="mt-1 text-sm text-indigo-900/80">
-                  Email: <code className="font-mono font-semibold text-indigo-950">demo@clientflow.app</code> •
+                  Email: <code className="font-mono font-semibold text-indigo-950">demo@relaydesk.app</code> •
                   Password: <code className="font-mono font-semibold text-indigo-950">demo1234</code>
                 </p>
               </div>
